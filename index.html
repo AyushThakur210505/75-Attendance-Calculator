@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>75% Attendance Calculator</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box;}
+  html, body {
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #121212, #1e1e2f);
+    color: #dccfcf;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .card {
+    background: #262532;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #23ccc272;
+    padding: 32px 36px;
+    max-width: 450px;
+    width: 90vw;
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #12f7d8;
+    text-shadow: 0 0 6px #12f7d8aa;
+  }
+  p.desc {
+    font-size: 1rem;
+    color: #53a49f99;
+    margin-bottom: 26px;
+    font-weight: 500;
+  }
+  label {
+    display: block;
+    text-align: left;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #4de0ddcc;
+    font-size: 1rem;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #1a1a30;
+    color: #adeef9;
+    font-size: 1.08rem;
+    font-weight: 500;
+    margin-bottom: 18px;
+    box-shadow: inset 0 0 8px #0be3d366;
+    transition: box-shadow 0.3s ease;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    box-shadow: 0 0 12px #12f7d8dd;
+    background: #141429;
+  }
+  button {
+    width: 100%;
+    background: linear-gradient(90deg, #23f7d9 30%, #12b8ff 90%);
+    color: #10102c;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: none;
+    padding: 12px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    text-shadow: 0 0 4px #12f7d8cc;
+    transition: background 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 0 14px #12f7d8aa;
+    margin-top: 8px;
+  }
+  button:hover {
+    background: linear-gradient(90deg, #12b8ff 20%, #23f7d9 100%);
+    transform: scale(1.03);
+  }
+  .result {
+    margin-top: 22px;
+    font-size: 1.12rem;
+    background: #262532;
+    border-radius: 12px;
+    padding: 16px 6px;
+    box-shadow: 0 0 16px #14f8d699;
+    user-select: none;
+    display: none;
+  }
+  .result .main {
+    color: #cdc7c7;
+    font-size: 1.07em;
+    margin-bottom: 8px;
+  }
+  .inline-bold {
+    font-weight: bold;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-label="Attendance Calculator">
+    <h1>75% Attendance Calculator</h1>
+    <p class="desc">Find how many classes you can bunk while maintaining at least 75% attendance.</p>
+    <form id="attendanceForm" onsubmit="event.preventDefault(); calculateAttendance();">
+      <label for="attended">Classes Attended</label>
+      <input id="attended" type="number" min="0" required autocomplete="off" placeholder="Enter classes attended" />
+      <label for="total">Total Classes Conducted</label>
+      <input id="total" type="number" min="1" required autocomplete="off" placeholder="Enter total classes" />
+      <button type="submit" aria-label="Calculate attendance and bunkable classes">Calculate</button>
+    </form>
+    <div id="result" class="result" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script>
+    function calculateAttendance() {
+      const attended = parseInt(document.getElementById('attended').value, 10);
+      const total = parseInt(document.getElementById('total').value, 10);
+      const requiredPercent = 75;
+      const resultDiv = document.getElementById('result');
+
+      if (attended > total) {
+        resultDiv.innerHTML = '<span style="color:red;">Classes attended cannot exceed total classes.</span>';
+        resultDiv.style.display = 'block';
+        return;
+      }
+
+      const currentPercent = (attended / total) * 100;
+
+      let bunkable = 0;
+      while (((attended) / (total + bunkable + 1)) * 100 >= requiredPercent) {
+        bunkable++;
+      }
+
+      const totalThen = total + bunkable;
+      const percentThen = (attended / totalThen) * 100;
+
+      resultDiv.innerHTML = `
+        <div class="main">You can bunk for <span class="inline-bold">${bunkable}</span> more days.</div>
+        <div>Current Attendance: <span class="inline-bold">${attended}</span>/<span class="inline-bold">${total}</span> &rarr; <span class="inline-bold">${currentPercent.toFixed(2)}%</span></div>
+        <div>Attendance Then: <span class="inline-bold">${attended}</span>/<span class="inline-bold">${totalThen}</span> &rarr; <span class="inline-bold">${percentThen.toFixed(2)}%</span></div>
+      `;
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
